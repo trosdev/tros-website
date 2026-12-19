@@ -116,7 +116,7 @@ svg { flex-shrink: 0; display: block }
 .languages button { justify-content: center; color: var(--muted); min-width: 36px }
 .languages span { font-weight: 400; color: #a7a9a5 }
 .languages button[aria-pressed=true] { color: var(--ink); font-weight: 600 }
-.menu { display: none }
+.github svg { display: none }
 
 /* One illustration and a short, overlapping entrance for the copy */
 .hero {
@@ -389,18 +389,9 @@ details p:last-child { margin-bottom: 28px }
   :root { --edge: 32px; --rail: 96px; --header: 76px }
   .header { grid-template-columns: 1fr auto }
   .header-actions { gap: 16px }
-  .menu { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -12px }
-  .menu[aria-expanded=true] path { d: path("M5 5l14 14m-14 0L19 5") }
-  #navigation {
-    display: none; position: absolute; top: calc(100% - 4px); right: 0;
-    padding: 8px; width: min(272px,100%); background: white; border-radius: 16px;
-    border: 1px solid var(--line); box-shadow: 0 8px 24px rgb(22 22 22 / 6%);
-    transform-origin: calc(100% - 12px) 0;
-    gap: 0; align-items: stretch; flex-direction: column;
-    transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
-  }
-  #navigation a { padding-inline: 16px; border-radius: 8px; font-size: 1rem }
-  #navigation.open { display: flex }
+  #navigation, .github span { display: none }
+  .github { justify-content: center; width: 44px; margin-right: -8px }
+  .github svg { display: block }
   .hero { min-height: 500px; padding-block: 48px 56px }
   .intro p { font-size: 1rem; margin-top: 20px; max-width: 94% }
   .hero-actions { gap: 16px; margin-top: 24px }
@@ -456,7 +447,6 @@ details p:last-child { margin-bottom: 28px }
   .docs a { min-height: 44px }
 }
 @media (max-width: 520px) {
-  .header .github { display: none }
   .screen { --screen-pad: 16px; height: auto; min-height: 456px }
   .view { flex-basis: auto }
   .hero-actions { gap: 16px }
@@ -508,9 +498,6 @@ details p:last-child { margin-bottom: 28px }
   .intro p { animation: enter 400ms 60ms var(--ease-out) both; --rise: 8px }
   .hero-actions { animation: enter 300ms 100ms var(--ease-out) both; --rise: 6px }
   @keyframes enter { from { opacity: 0; transform: translateY(var(--rise)) } }
-  @starting-style {
-    #navigation.open { opacity: 0; transform: scale(.97) translateY(-4px) }
-  }
 }
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   .how:hover .icon { transform: translateY(2px) }

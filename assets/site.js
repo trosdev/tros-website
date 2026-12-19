@@ -69,27 +69,6 @@
   }
   updateDownloads();
 
-  const menu = one('.menu'), nav = one('#navigation');
-  function toggleMenu(open) {
-    menu.setAttribute('aria-expanded',String(open));
-    nav.classList.toggle('open',open);
-    if (open && root.classList.contains('keyboard')) nav.querySelector('a').focus();
-  }
-  menu.addEventListener('click', () => toggleMenu(!nav.classList.contains('open')));
-  nav.addEventListener('click', () => toggleMenu(false));
-  document.addEventListener('keydown',e => {
-    if (e.key === 'Escape' && nav.classList.contains('open')) {
-      toggleMenu(false);
-      menu.focus();
-    }
-  });
-  function closeOutside(e) {
-    if (nav.classList.contains('open') && !menu.contains(e.target) && !nav.contains(e.target)) toggleMenu(false);
-  }
-  document.addEventListener('pointerdown',closeOutside);
-  document.addEventListener('focusin',closeOutside);
-  matchMedia('(max-width: 959px)').addEventListener('change', () => toggleMenu(false));
-
   const choices = all('[data-choice]');
   const shackle = one('.shackle');
   const signal = one('.signal');
