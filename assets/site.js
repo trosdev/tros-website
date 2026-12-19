@@ -32,6 +32,43 @@
     try { localStorage.setItem('tros-language',lang); } catch { /* Keep the choice for this page. */ }
   }));
 
+  // GitHub's /releases/latest excludes pre-releases. Compare publication dates instead.
+  async function updateDownloads() {
+    const repo = 'trosdev/tros';
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 5000);
+    try {
+      const response = await fetch(`https://api.github.com/repos/${repo}/releases`, {
+        signal: controller.signal,
+        referrerPolicy: 'no-referrer'
+      });
+      if (!response.ok) return;
+      const releases = await response.json();
+      if (!Array.isArray(releases)) return;
+      const published = releases
+        .filter(release => !release.draft && Number.isFinite(Date.parse(release.published_at)))
+        .sort((a,b) => Date.parse(b.published_at) - Date.parse(a.published_at));
+
+      for (const release of published) {
+        const installer = release.assets?.find(asset =>
+          asset.state === 'uploaded' && /-windows-x64-setup\.exe$/i.test(asset.name)
+        );
+        if (!installer) continue;
+        const url = new URL(installer.browser_download_url);
+        if (url.origin !== 'https://github.com' ||
+            !url.pathname.startsWith(`/${repo}/releases/download/`) ||
+            !url.pathname.endsWith('/' + encodeURIComponent(installer.name))) continue;
+        for (const link of all('a.download')) link.href = url.href;
+        break;
+      }
+    } catch {
+      // Offline, timeout or invalid response: the original HTML links still work.
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+  updateDownloads();
+
   const menu = one('.menu'), nav = one('#navigation');
   function toggleMenu(open) {
     menu.setAttribute('aria-expanded',String(open));
@@ -224,14 +261,11 @@
   linked.addEventListener('change',layout);
   layout();
 
-  // The documentation links double as direct, shareable deep links.
+  // Keep direct links to individual feature sections working.
   function openSection() {
     const details = document.getElementById(location.hash.slice(1));
     if (details instanceof HTMLDetailsElement) details.open = true;
   }
-  all('.docs a[href^="#"]').forEach(link => link.addEventListener('click',() => {
-    document.getElementById(link.hash.slice(1)).open = true;
-  }));
   addEventListener('hashchange',openSection);
   openSection();
 })();
